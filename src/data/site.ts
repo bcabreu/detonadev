@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n/config';
+
 export const siteConfig = {
   name: 'DetonaDev',
   title: 'DetonaDev Cyber Lab',
@@ -23,3 +25,17 @@ export const siteConfig = {
     { label: 'Contato', href: '/contato' },
   ],
 } as const;
+
+export function getResumeAsset(locale: Locale) {
+  if (locale === 'pt') {
+    return {
+      href: '/curriculo.pdf',
+      download: 'Bruno_Abreu_CV_Ciberseguranca_PT.pdf',
+    };
+  }
+
+  return {
+    href: '/curriculo-en.pdf',
+    download: 'Bruno_Abreu_CV_Cybersecurity_EN.pdf',
+  };
+}

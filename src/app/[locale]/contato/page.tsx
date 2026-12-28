@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteConfig } from '@/data/site';
+import { getResumeAsset, siteConfig } from '@/data/site';
 import { ScrollReveal } from '@/components/ui/scroll-reveal';
 import { Mail, Linkedin, FileText, Github, Send } from 'lucide-react';
 import { isValidLocale } from '@/i18n/config';
@@ -40,6 +40,7 @@ export default async function ContatoPage({ params }: ContatoPageProps) {
   const { locale: localeParam } = await params;
   const locale: Locale = isValidLocale(localeParam) ? localeParam : 'en';
   const dict = await getDictionary(locale);
+  const resume = getResumeAsset(locale);
 
   const links = [
     {
@@ -62,10 +63,10 @@ export default async function ContatoPage({ params }: ContatoPageProps) {
     },
     {
       label: dict.contact.downloadResume,
-      href: siteConfig.author.resumeUrl,
+      href: resume.href,
       icon: FileText,
       isExternal: false,
-      download: 'Curriculo_Bruno_Abreu_Cybersecurity.pdf',
+      download: resume.download,
     },
   ].filter((l) => l.href);
 

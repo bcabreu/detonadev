@@ -15,6 +15,7 @@ const IGNORED_PATHS = [
   '/robots.txt',
   '/sitemap.xml',
   '/curriculo.pdf',
+  '/curriculo-en.pdf',
 ];
 
 /**

@@ -7,7 +7,7 @@ import {
   FileText,
   Users,
 } from 'lucide-react';
-import { siteConfig } from '@/data/site';
+import { getResumeAsset, siteConfig } from '@/data/site';
 import { getPublishedArticles } from '@/data/articles';
 import { labStages } from '@/data/lab-stages';
 import { ArticleCard } from '@/components/ui/article-card';
@@ -24,6 +24,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const { locale: localeParam } = await params;
   const locale: Locale = isValidLocale(localeParam) ? localeParam : 'en';
   const dict = await getDictionary(locale);
+  const resume = getResumeAsset(locale);
 
   const publishedArticles = getPublishedArticles();
   const latestArticles = publishedArticles.slice(0, 3);
@@ -119,8 +120,8 @@ export default async function HomePage({ params }: HomePageProps) {
                 </Link>
                 {siteConfig.author.resumeUrl && (
                   <a
-                    href={siteConfig.author.resumeUrl}
-                    download="Curriculo_Bruno_Abreu_Cybersecurity.pdf"
+                    href={resume.href}
+                    download={resume.download}
                     className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium border border-[rgba(255,255,255,0.06)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[rgba(255,255,255,0.12)] transition-all no-underline"
                   >
                     <FileText size={14} strokeWidth={1.5} />
