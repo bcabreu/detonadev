@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import remarkGfm from 'remark-gfm';
 import { getAllArticles, getArticleBySlug } from '@/data/articles';
 import { isValidCategory } from '@/data/categories';
 import { siteConfig } from '@/data/site';
@@ -124,7 +125,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
         <div className="mdx-content mt-12 max-w-3xl">
           {article.content ? (
-            <MDXRemote source={article.content} components={mdxComponents} />
+            <MDXRemote
+              source={article.content}
+              components={mdxComponents}
+              options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+            />
           ) : (
             <div className="border border-dashed border-[rgba(255,255,255,0.06)] p-8 text-center">
               <p className="text-sm text-[var(--color-text-muted)] font-mono">{dict.articles.emptyContent}</p>

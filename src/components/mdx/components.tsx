@@ -50,6 +50,38 @@ export const mdxComponents = {
       {children}
     </pre>
   ),
+  table: ({ children, ...props }: any) => (
+    <div className="my-8 w-full overflow-x-auto border border-[rgba(255,255,255,0.08)] rounded-sm">
+      <table className="min-w-[640px] w-full border-collapse text-left text-sm" {...props}>
+        {children}
+      </table>
+    </div>
+  ),
+  thead: ({ children, ...props }: any) => (
+    <thead className="bg-[rgba(255,255,255,0.04)] text-[var(--color-text-primary)]" {...props}>
+      {children}
+    </thead>
+  ),
+  tbody: ({ children, ...props }: any) => (
+    <tbody className="divide-y divide-[rgba(255,255,255,0.06)]" {...props}>
+      {children}
+    </tbody>
+  ),
+  tr: ({ children, ...props }: any) => (
+    <tr className="align-top" {...props}>
+      {children}
+    </tr>
+  ),
+  th: ({ children, ...props }: any) => (
+    <th className="px-4 py-3 font-mono text-xs uppercase tracking-wider whitespace-nowrap" {...props}>
+      {children}
+    </th>
+  ),
+  td: ({ children, ...props }: any) => (
+    <td className="px-4 py-3 leading-relaxed text-[var(--color-text-secondary)]" {...props}>
+      {children}
+    </td>
+  ),
   code: ({ className, children, ...props }: any) => {
     // If code is inside a <pre> block, it will have a className like "language-xxx"
     const isBlock = className && className.startsWith('language-');
