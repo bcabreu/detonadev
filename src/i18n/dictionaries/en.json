@@ -77,7 +77,7 @@
     "title": "Cybersecurity Home Lab",
     "description": "This lab was created to practice real cybersecurity fundamentals in a controlled environment. The goal is to study Linux, networks, remote access, firewall, logs, event analysis, diagnostic tools, and SOC concepts.",
     "environmentTitle": "Environment used",
-    "environmentFuture": "Coming soon: Nmap, Wireshark, Wazuh, and other resources will be integrated into the environment.",
+    "environmentFuture": "Hands-on environment with Ubuntu, OpenSSH, UFW, Wazuh Agent, Wazuh Manager, Indexer, and Dashboard.",
     "roadmapTitle": "Lab Roadmap",
     "roadmapDescription": "Planned progression of cybersecurity studies and hands-on labs.",
     "stageLabel": "Stage",
@@ -89,7 +89,7 @@
       "network": "Network",
       "networkValue": "Local Wi-Fi network",
       "services": "Services",
-      "servicesValue": "OpenSSH, UFW Firewall"
+      "servicesValue": "OpenSSH, UFW Firewall, and Wazuh SIEM"
     }
   },
   "about": {
@@ -140,7 +140,12 @@
     "ssh": "SSH",
     "tcp": "TCP",
     "icmp": "ICMP",
-    "nmap": "Nmap"
+    "nmap": "Nmap",
+    "siem": "SIEM",
+    "wazuh": "Wazuh",
+    "blue-team": "Blue Team",
+    "mitre-attck": "MITRE ATT&CK",
+    "hardening": "Hardening"
   },
   "labStages": {
     "1": {
@@ -164,8 +169,8 @@
       "description": "Packet capture and analysis on a local network. Observing protocols such as ICMP, DNS, and TCP."
     },
     "6": {
-      "title": "Basic monitoring with Wazuh",
-      "description": "Basic installation and configuration of Wazuh as a SIEM for security event monitoring."
+      "title": "Wazuh SIEM and SSH brute-force triage",
+      "description": "Onboarding an Ubuntu agent, collecting telemetry, detecting correlated SSH brute force, and performing SOC N1 investigation."
     }
   },
   "languageSelector": {

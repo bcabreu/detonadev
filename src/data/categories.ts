@@ -7,6 +7,11 @@ export const categorySlugs = [
   'ferramentas',
   'isc2-cc',
   'seguranca-da-informacao',
+  'siem',
+  'wazuh',
+  'blue-team',
+  'mitre-attck',
+  'hardening',
 ] as const;
 
 export type CategorySlug = typeof categorySlugs[number];

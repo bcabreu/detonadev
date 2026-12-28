@@ -39,6 +39,7 @@ export const labStages: LabStage[] = [
   {
     id: 6,
     tools: ['Wazuh', 'Elasticsearch', 'Kibana'],
-    status: 'planejado',
+    status: 'documentado',
+    articleSlug: 'wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc',
   },
 ];

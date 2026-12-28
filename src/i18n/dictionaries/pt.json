@@ -77,7 +77,7 @@
     "title": "Cybersecurity Home Lab",
     "description": "Este laboratório foi criado para praticar fundamentos reais de cibersegurança em um ambiente controlado. A proposta é estudar Linux, redes, acesso remoto, firewall, logs, análise de eventos, ferramentas de diagnóstico e conceitos de SOC.",
     "environmentTitle": "Ambiente utilizado",
-    "environmentFuture": "Futuramente: Nmap, Wireshark, Wazuh e outros recursos serão integrados ao ambiente.",
+    "environmentFuture": "Ambiente prático com Ubuntu, OpenSSH, UFW, Wazuh Agent, Wazuh Manager, Indexer e Dashboard.",
     "roadmapTitle": "Lab Roadmap",
     "roadmapDescription": "Progressão planejada de estudos e laboratórios práticos em cibersegurança.",
     "stageLabel": "Etapa",
@@ -89,7 +89,7 @@
       "network": "Rede",
       "networkValue": "Rede local Wi-Fi",
       "services": "Serviços",
-      "servicesValue": "OpenSSH, UFW Firewall"
+      "servicesValue": "OpenSSH, UFW Firewall e Wazuh SIEM"
     }
   },
   "about": {
@@ -140,7 +140,12 @@
     "ssh": "SSH",
     "tcp": "TCP",
     "icmp": "ICMP",
-    "nmap": "Nmap"
+    "nmap": "Nmap",
+    "siem": "SIEM",
+    "wazuh": "Wazuh",
+    "blue-team": "Blue Team",
+    "mitre-attck": "MITRE ATT&CK",
+    "hardening": "Hardening"
   },
   "labStages": {
     "1": {
@@ -164,8 +169,8 @@
       "description": "Captura e análise de pacotes em rede local. Observação de protocolos como ICMP, DNS e TCP."
     },
     "6": {
-      "title": "Monitoramento básico com Wazuh",
-      "description": "Instalação e configuração básica do Wazuh como SIEM para monitoramento de eventos de segurança."
+      "title": "Wazuh SIEM e triagem de força bruta SSH",
+      "description": "Onboarding de um agente Ubuntu, coleta de telemetria, detecção correlacionada de força bruta SSH e investigação SOC N1."
     }
   },
   "languageSelector": {

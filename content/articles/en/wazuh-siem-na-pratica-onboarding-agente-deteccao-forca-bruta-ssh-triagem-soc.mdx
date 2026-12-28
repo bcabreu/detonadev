@@ -1,0 +1,174 @@
+---
+title: "Wazuh SIEM in Practice: Agent Onboarding, SSH Brute-Force Detection, and SOC Triage"
+summary: "Deploying an Ubuntu agent in Wazuh, validating real-time telemetry, running a controlled SSH brute-force simulation, and investigating the correlated alerts as a SOC N1 analyst."
+date: "2026-12-28"
+readTime: "18 min"
+status: "publicado"
+categories:
+  - siem
+  - wazuh
+  - soc
+  - blue-team
+  - linux
+  - mitre-attck
+  - hardening
+---
+
+This lab documents the onboarding of an Ubuntu server into **Wazuh SIEM** and the full path from agent registration to log collection, detection, and triage. After registering the agent, I ran ten controlled SSH login attempts with a non-existent user and followed how Wazuh turned isolated events into a correlated brute-force alert.
+
+The goal was not only to generate an alert. It was to practice SOC N1 reasoning: confirm the asset, identify the source, understand the triggered rule, preserve evidence, and separate the controlled incident from additional hardening findings.
+
+## 1. Lab objective
+
+Deploy centralized monitoring for an Ubuntu server in Wazuh SIEM, validate real-time telemetry collection, simulate a controlled SSH brute-force attack, and perform a SOC N1 investigation of the correlated alerts.
+
+## 2. Environment architecture
+
+The lab ran on KVM/libvirt on the Ubuntu host `bruno-linux`, connected to the local Wi-Fi network. The isolated `virbr0` virtual network uses `192.168.122.0/24`.
+
+| Component | Configuration |
+| --- | --- |
+| SIEM server (`wazuh-lab`) | Ubuntu Server 24.04 LTS, 4 vCPUs, 8 GB RAM, `192.168.122.155` |
+| SIEM services | Wazuh Manager, Indexer, and Dashboard |
+| Endpoint (`ubuntu-agent-lab`) | Ubuntu Server 24.04 LTS, 2 vCPUs, 2 GB RAM, `192.168.122.106` |
+| Simulation source | `bruno-linux`, `192.168.122.1` on the KVM network |
+| Dashboard access | MacBook through SSH tunnel `ssh -L 8443:192.168.122.155:443` |
+
+The SSH tunnel keeps the administrative panel from being directly exposed on the local network. The endpoint still needs to reach the Manager through the registration and event transport services.
+
+## 3. Initial state and Wazuh Agent onboarding
+
+Before onboarding, the Dashboard showed no registered agents. The SIEM was installed, but it was not yet monitoring the lab endpoint.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/01-wazuh-overview-sem-agentes.png"
+  alt="Wazuh Dashboard with no registered agents"
+  caption="Initial state: Wazuh had no registered agents yet."
+/>
+
+In **Deploy new agent**, I selected the `DEB amd64` package, entered the Manager address (`192.168.122.155`), and assigned the unique name `ubuntu-agent-lab`.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/02-deploy-new-agent.png"
+  alt="Wazuh Deploy new agent screen configured for Ubuntu"
+  caption="Generating the installation command for the Ubuntu agent."
+/>
+
+The workflow uses `1515/TCP` for registration and the initial key exchange, and `1514/TCP` for encrypted event delivery to the Manager. After installing the package, I enabled the service so the agent starts again after a reboot:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
+```
+
+`enable` matters because manually starting the service only fixes the current session. A monitored endpoint must resume collection after restarts and system updates.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/03-agente-instalado-terminal.png"
+  alt="Terminal showing the wazuh-agent service active and running"
+  caption="The wazuh-agent service is enabled and active (running)."
+/>
+
+After connecting, the endpoint appeared in Wazuh as ID `001`, IP `192.168.122.106`, Ubuntu 24.04.4 LTS, and active status.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/04-wazuh-agente-active.png"
+  alt="Wazuh agent list showing ubuntu-agent-lab as active"
+  caption="Onboarding validation: one active agent and no disconnected agents."
+/>
+
+## 4. Controlled SSH brute-force simulation
+
+With the agent connected, I used `bruno-linux` as the external source of the simulation. Ten consecutive SSH login attempts were sent to `192.168.122.106` with the non-existent user `invasor_teste`:
+
+```bash
+for i in {1..10}; do ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no invasor_teste@192.168.122.106 2>&1; sleep 1; done
+```
+
+Every attempt was denied. The scenario was deliberately controlled: no real credentials were used and no system outside the lab network was targeted.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/05-simulacao-brute-force-ssh.png"
+  alt="Terminal showing ten denied SSH attempts"
+  caption="The simulation generated ten authentication denials for the non-existent user."
+/>
+
+## 5. Detection and SOC N1 triage
+
+In Threat Hunting, I filtered events by the `ubuntu-agent-lab` agent. The view showed the difference between a single event and the correlated sequence:
+
+- `rule.id: 5710`, level 5: `sshd: Attempt to login using a non-existent user`;
+- `rule.id: 5712`, level 10: `sshd: brute force trying to get access to the system. Non existent user.`
+
+Rule 5712 fired after eight consecutive failures. The `previous_output` field preserved the seven earlier events that supported the correlation.
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/06-threat-hunting-eventos-ssh.png"
+  alt="Wazuh Threat Hunting showing SSH events and correlation rule 5712"
+  caption="Individual 5710 events and the correlated 5712 alert in Threat Hunting."
+/>
+
+### Correlated alert evidence
+
+<ArticleImage
+  src="/images/articles/wazuh-siem-na-pratica-onboarding-agente-deteccao-forca-bruta-ssh-triagem-soc/07-investigacao-detalhe-alerta.png"
+  alt="Wazuh SSH brute-force alert details"
+  caption="Alert 5712 details, including source, rule, MITRE ATT&CK, and raw evidence."
+/>
+
+| Triage field | Observed value |
+| --- | --- |
+| Target asset | `ubuntu-agent-lab`, agent ID `001`, IP `192.168.122.106` |
+| Collection and decoder | `journald` / `sshd` |
+| Source | `192.168.122.1`, ephemeral port `48348` |
+| User | `invasor_teste` |
+| Rule and correlation | `rule.id: 5712`, level `10`, frequency `8` |
+| MITRE ATT&CK | `Credential Access`, technique `T1110` (`Brute Force`) |
+| NIST 800-53 | `SI.4`, `AU.14`, `AC.7` |
+| PCI DSS | `11.4`, `10.2.4`, `10.2.5` |
+| GDPR | `IV_35.7.d`, `IV_32.2` |
+| HIPAA | `164.312.b` |
+| TSC | `CC6.1`, `CC6.8`, `CC7.2`, `CC7.3` |
+
+Raw evidence recorded by the endpoint:
+
+```text
+Dec 28 20:55:33 ubuntuagentlab sshd[4666]: Invalid user invasor_teste from 192.168.122.1 port 48348
+```
+
+In N1 triage, this evidence answers the essential questions quickly: which asset was targeted, where the activity came from, which user was used, which service recorded it, and why Wazuh raised the severity.
+
+## 6. Extra findings and Blue Team lessons
+
+### SCA exposed a hardening gap
+
+As soon as the agent connected, Wazuh ran its automated Security Configuration Assessment (SCA). It generated `rule.id: 19004`, level 7:
+
+```text
+CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0: Score less than 50% (45)
+```
+
+This shows that a SIEM is not only for detecting active attacks. Telemetry also exposes configuration gaps before they are exploited.
+
+### Time zones belong in the investigation timeline
+
+The Dashboard displayed `@timestamp` as `17:55:34` (UTC-3, Brasília time), while the Linux `full_log` recorded `20:55:33` (UTC). This does not represent two incidents; it is a presentation difference between the panel-normalized time and the system-recorded time.
+
+In a real investigation, the analyst must document the selected time zone and normalize events into one timeline before comparing alerts from different sources.
+
+### Recommended containment and mitigation
+
+The next actions recommended to make the environment more resilient are:
+
+- disable SSH password authentication and allow keys only;
+- restrict port 22 with UFW or another firewall;
+- enable Fail2Ban or a Wazuh Active Response policy for recurring source IPs;
+- apply the pending CIS Ubuntu Linux Benchmark recommendations;
+- keep authentication logs centralized and review event retention.
+
+## 7. Conclusion
+
+The lab completed a basic SOC cycle: the agent was registered, telemetry reached the Manager, a controlled sequence of SSH failures was detected, and Wazuh correlated the events into a level-10 alert mapped to technique `T1110`.
+
+The key lesson is that detection does not end with the alert. The investigation must connect asset, source, user, rule, evidence, and hardening context to produce a defensible response decision.
